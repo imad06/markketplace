@@ -43,15 +43,14 @@ export const PRODUCT_STATUS = {
   INACTIVE: 'inactive',
   OUT_OF_STOCK: 'out_of_stock'
 };
-
 export const PRODUCT_CATEGORIES = [
-  'Électronique',
-  'Mode',
-  'Maison & Jardin',
-  'Sports & Loisirs',
-  'Beauté & Santé',
-  'Livres',
-  'Jouets',
-  'Alimentation',
-  'Autre'
+  'Vêtements > Robes',
+  'Vêtements > Vestes & Manteaux',
+  'Vêtements > Ensembles',
+  'Chaussures > Baskets',
+  'Chaussures > Bottes',
+  'Chaussures > Talons',
+  'Accessoires > Bijoux',
+  'Accessoires > Sacs',
+  'Accessoires > Maquillage'
 ];

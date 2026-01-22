@@ -92,7 +92,6 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-// Hook useAuth exporté directement depuis AuthContext
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {

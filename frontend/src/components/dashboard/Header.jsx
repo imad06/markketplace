@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { User, LogOut, Bell } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getInitials } from '../../utils/helpers';
 import NotificationsPanel from './NotificationsPanel';
+import LanguageSelector from './LanguageSelector';
 import apiService from '../../services/api.service';
 
 const Header = ({ title }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { user, logout } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -46,7 +49,6 @@ const Header = ({ title }) => {
 
   const handleNotificationsClose = () => {
     setNotificationsOpen(false);
-    // Actualiser le compteur après fermeture
     fetchUnreadCount();
   };
 
@@ -55,7 +57,10 @@ const Header = ({ title }) => {
       <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
         <h1 className="text-2xl font-bold text-gray-800">{title}</h1>
 
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-2">
+          {/* Sélecteur de langue */}
+          <LanguageSelector />
+
           {/* Notifications */}
           <button 
             onClick={handleNotificationsClick}
@@ -67,7 +72,6 @@ const Header = ({ title }) => {
                 <span className="absolute top-1 right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold animate-pulse">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
-                {/* Ring animation */}
                 <span className="absolute top-1 right-1 w-5 h-5 bg-red-500 rounded-full pulse-ring"></span>
               </>
             )}
@@ -107,7 +111,7 @@ const Header = ({ title }) => {
                     className="w-full flex items-center space-x-2 px-4 py-3 hover:bg-gray-50 transition text-gray-700"
                   >
                     <User className="w-4 h-4" />
-                    <span>Mon profil</span>
+                    <span>{t('nav.profile')}</span>
                   </button>
                   <hr />
                   <button
@@ -115,7 +119,7 @@ const Header = ({ title }) => {
                     className="w-full flex items-center space-x-2 px-4 py-3 hover:bg-gray-50 transition text-red-600"
                   >
                     <LogOut className="w-4 h-4" />
-                    <span>Déconnexion</span>
+                    <span>{t('auth.logout')}</span>
                   </button>
                 </div>
               </>

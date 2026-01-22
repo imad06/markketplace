@@ -1,3 +1,4 @@
+// frontend/src/services/api.service.js - Version avec upload
 import { API_URL } from '../utils/constants';
 
 class ApiService {
@@ -15,11 +16,15 @@ class ApiService {
     const config = {
       ...options,
       headers: {
-        'Content-Type': 'application/json',
         ...this.getAuthHeader(),
         ...options.headers,
       },
     };
+
+    // Ne pas ajouter Content-Type si FormData (le navigateur le fait automatiquement)
+    if (!(options.body instanceof FormData)) {
+      config.headers['Content-Type'] = 'application/json';
+    }
 
     try {
       const response = await fetch(url, config);
@@ -67,11 +72,15 @@ class ApiService {
     });
   }
 
-  async getShopStats() {
-    return this.request('/api/shop/stats');
+  async getShopStats(timeRange = 'month') {
+    return this.request(`/api/shop/stats?timeRange=${timeRange}`);
   }
 
-  // Products
+  async getRevenueDetails(timeRange = 'month') {
+    return this.request(`/api/shop/revenue-details?timeRange=${timeRange}`);
+  }
+
+  // Products - AVEC UPLOAD
   async getProducts() {
     return this.request('/api/products');
   }
@@ -80,22 +89,29 @@ class ApiService {
     return this.request(`/api/products/${id}`);
   }
 
-  async createProduct(productData) {
+  async createProduct(formData) {
+    // formData doit être un FormData avec les fichiers
     return this.request('/api/products', {
       method: 'POST',
-      body: JSON.stringify(productData),
+      body: formData, // FormData, pas JSON
     });
   }
 
-  async updateProduct(id, productData) {
+  async updateProduct(id, formData) {
     return this.request(`/api/products/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(productData),
+      body: formData, // FormData, pas JSON
     });
   }
 
   async deleteProduct(id) {
     return this.request(`/api/products/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async deleteProductImage(productId, imageIndex) {
+    return this.request(`/api/products/${productId}/images/${imageIndex}`, {
       method: 'DELETE',
     });
   }
@@ -155,6 +171,29 @@ class ApiService {
   async deleteAllReadNotifications() {
     return this.request('/api/notifications/read/all', {
       method: 'DELETE',
+    });
+  }
+
+  // Messages
+  async getMessages() {
+    return this.request('/api/messages');
+  }
+
+  async getMessage(id) {
+    return this.request(`/api/messages/${id}`);
+  }
+
+  async createMessage(messageData) {
+    return this.request('/api/messages', {
+      method: 'POST',
+      body: JSON.stringify(messageData),
+    });
+  }
+
+  async updateMessageStatus(id, status) {
+    return this.request(`/api/messages/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
     });
   }
 }

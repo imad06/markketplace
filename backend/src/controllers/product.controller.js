@@ -1,11 +1,13 @@
+// backend/src/controllers/product.controller.js - CORRECTION FINALE
 const supabase = require('../config/database');
 const { validateRequired } = require('../utils/validation');
+const fs = require('fs');
+const path = require('path');
 
 const getProducts = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    // Récupérer la boutique
     const { data: shop, error: shopError } = await supabase
       .from('shops')
       .select('id')
@@ -14,7 +16,6 @@ const getProducts = async (req, res) => {
 
     if (shopError) throw shopError;
 
-    // Récupérer les produits
     const { data: products, error } = await supabase
       .from('products')
       .select('*')
@@ -42,7 +43,6 @@ const getProduct = async (req, res) => {
     const userId = req.user.id;
     const { id } = req.params;
 
-    // Récupérer la boutique
     const { data: shop, error: shopError } = await supabase
       .from('shops')
       .select('id')
@@ -51,7 +51,6 @@ const getProduct = async (req, res) => {
 
     if (shopError) throw shopError;
 
-    // Récupérer le produit
     const { data: product, error } = await supabase
       .from('products')
       .select('*')
@@ -87,6 +86,9 @@ const createProduct = async (req, res) => {
     const userId = req.user.id;
     const productData = req.body;
 
+    console.log('Create product - Body:', productData);
+    console.log('Create product - Files:', req.files);
+
     // Validation
     const validation = validateRequired(['name', 'price', 'stock_quantity'], productData);
     if (!validation.isValid) {
@@ -106,12 +108,22 @@ const createProduct = async (req, res) => {
 
     if (shopError) throw shopError;
 
+    // Gérer les images uploadées
+    const images = req.files ? req.files.map(file => `/uploads/products/${file.filename}`) : [];
+    
     // Créer le produit
     const { data: product, error } = await supabase
       .from('products')
       .insert([{
-        ...productData,
-        shop_id: shop.id
+        shop_id: shop.id,
+        name: productData.name,
+        description: productData.description || '',
+        price: parseFloat(productData.price),
+        stock_quantity: parseInt(productData.stock_quantity),
+        category: productData.category || null,
+        status: productData.status || 'active',
+        images: images,
+        image_url: images[0] || null
       }])
       .select()
       .single();
@@ -137,12 +149,11 @@ const updateProduct = async (req, res) => {
   try {
     const userId = req.user.id;
     const { id } = req.params;
-    const updates = req.body;
+    const requestData = req.body;
 
-    // Ne pas autoriser la modification de certains champs
-    delete updates.id;
-    delete updates.shop_id;
-    delete updates.created_at;
+    console.log('Update product - ID:', id);
+    console.log('Update product - Body:', requestData);
+    console.log('Update product - Files:', req.files);
 
     // Récupérer la boutique
     const { data: shop, error: shopError } = await supabase
@@ -153,23 +164,81 @@ const updateProduct = async (req, res) => {
 
     if (shopError) throw shopError;
 
-    // Mettre à jour le produit
-    const { data: product, error } = await supabase
+    // Récupérer le produit existant
+    const { data: existingProduct, error: fetchError } = await supabase
       .from('products')
-      .update(updates)
+      .select('images')
       .eq('id', id)
       .eq('shop_id', shop.id)
-      .select()
       .single();
 
-    if (error && error.code === 'PGRST116') {
+    if (fetchError && fetchError.code === 'PGRST116') {
       return res.status(404).json({
         success: false,
         message: 'Produit non trouvé'
       });
     }
 
-    if (error) throw error;
+    if (fetchError) throw fetchError;
+
+    // Gérer les images
+    let finalImages = [];
+
+    // 1. Récupérer les images existantes si elles sont passées dans le body
+    if (requestData.existing_images) {
+      try {
+        finalImages = JSON.parse(requestData.existing_images);
+        console.log('Parsed existing images:', finalImages);
+      } catch (e) {
+        console.error('Error parsing existing_images:', e);
+        finalImages = existingProduct?.images || [];
+      }
+    } else {
+      // Garder toutes les images existantes si rien n'est spécifié
+      finalImages = existingProduct?.images || [];
+    }
+
+    // 2. Ajouter les nouvelles images uploadées
+    if (req.files && req.files.length > 0) {
+      const newImages = req.files.map(file => `/uploads/products/${file.filename}`);
+      console.log('New images to add:', newImages);
+      finalImages = [...finalImages, ...newImages];
+    }
+
+    // Limiter à 5 images maximum
+    if (finalImages.length > 5) {
+      finalImages = finalImages.slice(0, 5);
+    }
+
+    console.log('Final images array:', finalImages);
+
+const updateData = {
+  name: requestData.name,
+  description: requestData.description || '',
+  price: parseFloat(requestData.price),
+  stock_quantity: parseInt(requestData.stock_quantity),
+  category: requestData.category || null,
+  status: requestData.status || 'active',
+  images: finalImages,
+  image_url: finalImages[0] || null
+};
+    console.log('Update data to send to Supabase:', updateData);
+
+    // Mettre à jour le produit
+    const { data: product, error } = await supabase
+      .from('products')
+      .update(updateData)
+      .eq('id', id)
+      .eq('shop_id', shop.id)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Supabase update error:', error);
+      throw error;
+    }
+
+    console.log('Product updated successfully:', product);
 
     res.json({
       success: true,
@@ -186,12 +255,11 @@ const updateProduct = async (req, res) => {
   }
 };
 
-const deleteProduct = async (req, res) => {
+const deleteProductImage = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { id } = req.params;
+    const { id, imageId } = req.params;
 
-    // Récupérer la boutique
     const { data: shop, error: shopError } = await supabase
       .from('shops')
       .select('id')
@@ -200,7 +268,90 @@ const deleteProduct = async (req, res) => {
 
     if (shopError) throw shopError;
 
-    // Supprimer le produit
+    const { data: product } = await supabase
+      .from('products')
+      .select('images')
+      .eq('id', id)
+      .eq('shop_id', shop.id)
+      .single();
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: 'Produit non trouvé'
+      });
+    }
+
+    const imageIndex = parseInt(imageId);
+    const images = product.images || [];
+    
+    if (imageIndex >= 0 && imageIndex < images.length) {
+      // Supprimer le fichier physique
+      const imagePath = path.join(__dirname, '../../', images[imageIndex]);
+      if (fs.existsSync(imagePath)) {
+        fs.unlinkSync(imagePath);
+      }
+
+      // Mettre à jour la BDD
+      images.splice(imageIndex, 1);
+      
+      const { error } = await supabase
+        .from('products')
+        .update({ 
+          images,
+          image_url: images[0] || null 
+        })
+        .eq('id', id)
+        .eq('shop_id', shop.id);
+
+      if (error) throw error;
+    }
+
+    res.json({
+      success: true,
+      message: 'Image supprimée avec succès'
+    });
+  } catch (error) {
+    console.error('Delete image error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la suppression de l\'image',
+      error: error.message
+    });
+  }
+};
+
+const deleteProduct = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { id } = req.params;
+
+    const { data: shop, error: shopError } = await supabase
+      .from('shops')
+      .select('id')
+      .eq('user_id', userId)
+      .single();
+
+    if (shopError) throw shopError;
+
+    // Récupérer les images avant suppression
+    const { data: product } = await supabase
+      .from('products')
+      .select('images')
+      .eq('id', id)
+      .eq('shop_id', shop.id)
+      .single();
+
+    // Supprimer les fichiers images
+    if (product && product.images) {
+      product.images.forEach(imagePath => {
+        const fullPath = path.join(__dirname, '../../', imagePath);
+        if (fs.existsSync(fullPath)) {
+          fs.unlinkSync(fullPath);
+        }
+      });
+    }
+
     const { error } = await supabase
       .from('products')
       .delete()
@@ -228,5 +379,6 @@ module.exports = {
   getProduct,
   createProduct,
   updateProduct,
-  deleteProduct
+  deleteProduct,
+  deleteProductImage
 };

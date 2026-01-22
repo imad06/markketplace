@@ -1,3 +1,4 @@
+// frontend/src/components/products/ProductList.jsx - Version complète
 import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, Search } from 'lucide-react';
 import ProductCard from './ProductCard';
@@ -52,7 +53,6 @@ const ProductList = () => {
     setFilteredProducts(filtered);
   }, [searchTerm, products]);
 
-  // Auto-hide success message
   useEffect(() => {
     if (successMessage) {
       const timer = setTimeout(() => setSuccessMessage(''), 3000);
@@ -107,8 +107,10 @@ const ProductList = () => {
     try {
       let response;
       if (selectedProduct) {
+        // Mode édition
         response = await apiService.updateProduct(selectedProduct.id, formData);
       } else {
+        // Mode création
         response = await apiService.createProduct(formData);
       }
       

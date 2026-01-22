@@ -1,18 +1,33 @@
+// frontend/src/components/products/ProductCard.jsx - Version avec images
 import React from 'react';
 import { Edit, Trash2, Eye } from 'lucide-react';
 import { formatPrice } from '../../utils/helpers';
 import Button from '../common/Button';
 
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+const BASE_URL = API_URL.replace('/api', ''); // http://localhost:5000
+
 const ProductCard = ({ product, onEdit, onDelete, onView }) => {
-  // Utiliser stock_quantity au lieu de stock
   const stockQuantity = product.stock_quantity || 0;
   const isActive = product.status === 'active';
 
+  // Gérer les images - prendre la première du tableau ou l'image_url
+  const getImageUrl = () => {
+    if (product.images && Array.isArray(product.images) && product.images.length > 0) {
+      return `${BASE_URL}${product.images[0]}`;
+    } else if (product.image_url) {
+      return `${BASE_URL}${product.image_url}`;
+    }
+    return 'https://via.placeholder.com/300x200?text=Produit';
+  };
+
+  const imageUrl = getImageUrl();
+
   return (
     <div className={`bg-white rounded-lg shadow hover:shadow-lg transition p-4 ${!isActive ? 'opacity-75' : ''}`}>
-      <div className="aspect-w-16 aspect-h-9 mb-4 relative">
+      <div className="relative mb-4">
         <img
-          src={product.image_url || 'https://via.placeholder.com/300x200?text=Produit'}
+          src={imageUrl}
           alt={product.name}
           className="w-full h-48 object-cover rounded-lg"
           onError={(e) => {
@@ -22,6 +37,11 @@ const ProductCard = ({ product, onEdit, onDelete, onView }) => {
         {!isActive && (
           <div className="absolute top-2 right-2 bg-gray-800 text-white text-xs px-2 py-1 rounded">
             Inactif
+          </div>
+        )}
+        {product.images && product.images.length > 1 && (
+          <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
+            +{product.images.length - 1} photo{product.images.length > 2 ? 's' : ''}
           </div>
         )}
       </div>

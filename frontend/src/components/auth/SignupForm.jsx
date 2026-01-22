@@ -10,7 +10,7 @@ const SignupForm = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
   const [formData, setFormData] = useState({
-    name: '',
+    full_name: '',
     email: '',
     password: '',
     confirmPassword: '',
@@ -40,7 +40,7 @@ const SignupForm = () => {
     setLoading(true);
 
     const result = await register({
-      name: formData.name,
+      full_name: formData.full_name,
       email: formData.email,
       password: formData.password,
       shopName: formData.shopName
@@ -75,8 +75,8 @@ const SignupForm = () => {
           <Input
             label="Nom complet"
             type="text"
-            name="name"
-            value={formData.name}
+            name="full_name"
+            value={formData.full_name}
             onChange={handleChange}
             placeholder="Jean Dupont"
             required

@@ -1,8 +1,12 @@
+// frontend/src/components/products/ProductForm.jsx - VERSION CORRIGÉE
 import React, { useState, useEffect } from 'react';
 import Input from '../common/Input';
 import Button from '../common/Button';
 import { PRODUCT_CATEGORIES } from '../../utils/constants';
-import { X, AlertCircle, Plus, Trash2, Image as ImageIcon } from 'lucide-react';
+import { X, AlertCircle, Trash2, Upload } from 'lucide-react';
+
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+const BASE_URL = API_URL.replace('/api', '');
 
 const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
   const [formData, setFormData] = useState({
@@ -11,26 +15,45 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
     price: '',
     stock_quantity: '',
     category: '',
-    images: [],
     status: 'active'
   });
 
+  const [existingImages, setExistingImages] = useState([]);
+  const [newImageFiles, setNewImageFiles] = useState([]);
+  const [imagePreviews, setImagePreviews] = useState([]);
   const [errors, setErrors] = useState({});
   const [generalError, setGeneralError] = useState('');
-  const [newImageUrl, setNewImageUrl] = useState('');
 
   useEffect(() => {
     if (product) {
+      console.log('Loading product:', product);
       setFormData({
         name: product.name || '',
         description: product.description || '',
         price: product.price || '',
         stock_quantity: product.stock_quantity || '',
         category: product.category || '',
-        images: product.images || (product.image_url ? [product.image_url] : []),
         status: product.status || 'active'
       });
+      // Charger les images existantes
+      const images = product.images || (product.image_url ? [product.image_url] : []);
+      setExistingImages(images);
+      console.log('Existing images:', images);
+    } else {
+      // Reset pour nouveau produit
+      setFormData({
+        name: '',
+        description: '',
+        price: '',
+        stock_quantity: '',
+        category: '',
+        status: 'active'
+      });
+      setExistingImages([]);
     }
+    // Reset des nouvelles images
+    setNewImageFiles([]);
+    setImagePreviews([]);
   }, [product]);
 
   const handleChange = (e) => {
@@ -45,30 +68,55 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
     setGeneralError('');
   };
 
-  const handleAddImage = () => {
-    if (!newImageUrl.trim()) {
-      setErrors({ ...errors, images: 'Veuillez entrer une URL d\'image valide' });
+  const handleFileSelect = (e) => {
+    const files = Array.from(e.target.files);
+    
+    if (!files || files.length === 0) return;
+
+    // Filtrer seulement les images < 5MB
+    const validFiles = files.filter(file => {
+      const isValid = file.type.startsWith('image/');
+      const isUnder5MB = file.size <= 5 * 1024 * 1024;
+      return isValid && isUnder5MB;
+    });
+
+    if (validFiles.length !== files.length) {
+      setErrors({ ...errors, images: 'Certains fichiers ont été ignorés (format ou taille invalide)' });
+    } else {
+      setErrors({ ...errors, images: '' });
+    }
+
+    const totalImages = existingImages.length + newImageFiles.length + validFiles.length;
+    if (totalImages > 5) {
+      setErrors({ ...errors, images: 'Maximum 5 images par produit' });
       return;
     }
 
-    try {
-      new URL(newImageUrl);
-      setFormData({
-        ...formData,
-        images: [...formData.images, newImageUrl.trim()]
-      });
-      setNewImageUrl('');
-      setErrors({ ...errors, images: '' });
-    } catch (e) {
-      setErrors({ ...errors, images: 'L\'URL n\'est pas valide' });
-    }
+    setNewImageFiles([...newImageFiles, ...validFiles]);
+
+    // Créer les previews
+    validFiles.forEach(file => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreviews(prev => [...prev, reader.result]);
+      };
+      reader.readAsDataURL(file);
+    });
   };
 
-  const handleRemoveImage = (index) => {
-    setFormData({
-      ...formData,
-      images: formData.images.filter((_, i) => i !== index)
-    });
+  const handleRemoveExistingImage = (index) => {
+    const newImages = [...existingImages];
+    newImages.splice(index, 1);
+    setExistingImages(newImages);
+  };
+
+  const handleRemoveNewImage = (index) => {
+    const newFiles = [...newImageFiles];
+    const newPreviews = [...imagePreviews];
+    newFiles.splice(index, 1);
+    newPreviews.splice(index, 1);
+    setNewImageFiles(newFiles);
+    setImagePreviews(newPreviews);
   };
 
   const validateForm = () => {
@@ -102,7 +150,8 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
       newErrors.category = 'Veuillez sélectionner une catégorie';
     }
 
-    if (formData.images.length === 0) {
+    // Vérifier qu'il y a au moins une image (existante ou nouvelle)
+    if (existingImages.length === 0 && newImageFiles.length === 0) {
       newErrors.images = 'Ajoutez au moins une image pour votre produit';
     }
 
@@ -120,19 +169,45 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
     }
 
     try {
-      const submitData = {
-        name: formData.name.trim(),
-        description: formData.description?.trim() || '',
-        price: parseFloat(formData.price),
-        stock_quantity: parseInt(formData.stock_quantity),
-        category: formData.category,
-        images: formData.images,
-        image_url: formData.images[0] || '', // Pour compatibilité
-        status: formData.status
-      };
+      // Créer FormData
+      const formDataToSend = new FormData();
+      
+      // Ajouter les données du produit
+      formDataToSend.append('name', formData.name.trim());
+      formDataToSend.append('description', formData.description?.trim() || '');
+      formDataToSend.append('price', parseFloat(formData.price));
+      formDataToSend.append('stock_quantity', parseInt(formData.stock_quantity));
+      formDataToSend.append('category', formData.category);
+      formDataToSend.append('status', formData.status);
+      
+      // Si mode édition, envoyer les images existantes
+      if (product) {
+        console.log('Mode édition - Existing images:', existingImages);
+        formDataToSend.append('existing_images', JSON.stringify(existingImages));
+      }
+      
+      // Ajouter les nouveaux fichiers
+      if (newImageFiles.length > 0) {
+        console.log('Adding new files:', newImageFiles.length);
+        newImageFiles.forEach((file, index) => {
+          formDataToSend.append('images', file);
+          console.log(`File ${index}:`, file.name, file.type, file.size);
+        });
+      }
 
-      await onSubmit(submitData);
+      // Log pour debug
+      console.log('Submitting FormData:');
+      for (let pair of formDataToSend.entries()) {
+        if (pair[1] instanceof File) {
+          console.log(pair[0], '(File):', pair[1].name);
+        } else {
+          console.log(pair[0], ':', pair[1]);
+        }
+      }
+
+      await onSubmit(formDataToSend);
     } catch (error) {
+      console.error('Submit error:', error);
       setGeneralError(error.message || 'Une erreur est survenue');
     }
   };
@@ -192,7 +267,7 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
 
               <div className="grid grid-cols-2 gap-4">
                 <Input
-                  label="Prix (€)"
+                  label="Prix (DZD)"
                   type="number"
                   name="price"
                   value={formData.price}
@@ -219,28 +294,43 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Catégorie <span className="text-red-500">*</span>
-                </label>
-                <select
-                  name="category"
-                  value={formData.category}
-                  onChange={handleChange}
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-                    errors.category ? 'border-red-500' : 'border-gray-300'
-                  }`}
-                  disabled={loading}
-                >
-                  <option value="">-- Sélectionner --</option>
-                  {PRODUCT_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
-                {errors.category && (
-                  <p className="mt-1 text-sm text-red-500">{errors.category}</p>
-                )}
-              </div>
+<div>
+  <label className="block text-sm font-medium text-gray-700 mb-1">
+    Catégorie <span className="text-red-500">*</span>
+  </label>
+  <select
+    name="category"
+    value={formData.category}
+    onChange={handleChange}
+    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 ${
+      errors.category ? 'border-red-500' : 'border-gray-300'
+    }`}
+    disabled={loading}
+  >
+    <option value="">-- Sélectionner une catégorie --</option>
+    
+    <optgroup label="Vêtements">
+      <option value="Vêtements > Robes">Robes</option>
+      <option value="Vêtements > Vestes & Manteaux">Vestes & Manteaux</option>
+      <option value="Vêtements > Ensembles">Ensembles</option>
+    </optgroup>
+    
+    <optgroup label="Chaussures">
+      <option value="Chaussures > Baskets">Baskets</option>
+      <option value="Chaussures > Bottes">Bottes</option>
+      <option value="Chaussures > Talons">Talons</option>
+    </optgroup>
+    
+    <optgroup label="Accessoires">
+      <option value="Accessoires > Bijoux">Bijoux</option>
+      <option value="Accessoires > Sacs">Sacs</option>
+      <option value="Accessoires > Maquillage">Maquillage</option>
+    </optgroup>
+  </select>
+  {errors.category && (
+    <p className="mt-1 text-sm text-red-500">{errors.category}</p>
+  )}
+</div>
 
               <div className="flex items-center">
                 <input
@@ -265,80 +355,99 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
                   Images du produit <span className="text-red-500">*</span>
                 </label>
                 
-                {/* Ajouter une image */}
-                <div className="flex gap-2 mb-3">
+                {/* Bouton d'upload */}
+                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition">
+                  <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                    <Upload className="w-10 h-10 text-gray-400 mb-2" />
+                    <p className="text-sm text-gray-500">
+                      <span className="font-semibold">Cliquez pour ajouter</span> ou glissez-déposez
+                    </p>
+                    <p className="text-xs text-gray-400 mt-1">PNG, JPG, GIF (max. 5MB)</p>
+                  </div>
                   <input
-                    type="url"
-                    value={newImageUrl}
-                    onChange={(e) => setNewImageUrl(e.target.value)}
-                    placeholder="https://example.com/image.jpg"
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    disabled={loading}
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    onChange={handleFileSelect}
+                    className="hidden"
+                    disabled={loading || (existingImages.length + newImageFiles.length >= 5)}
                   />
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={handleAddImage}
-                    disabled={loading}
-                  >
-                    <Plus className="w-5 h-5" />
-                  </Button>
-                </div>
+                </label>
 
                 {errors.images && (
-                  <p className="text-sm text-red-500 mb-3">{errors.images}</p>
+                  <p className="text-sm text-red-500 mt-2">{errors.images}</p>
                 )}
 
-                {/* Liste des images */}
-                <div className="space-y-2 max-h-96 overflow-y-auto">
-                  {formData.images.length === 0 ? (
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-                      <ImageIcon className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                      <p className="text-gray-500 text-sm">Aucune image ajoutée</p>
-                      <p className="text-gray-400 text-xs mt-1">
-                        Ajoutez des URLs d'images ci-dessus
-                      </p>
-                    </div>
-                  ) : (
-                    formData.images.map((img, index) => (
-                      <div
-                        key={index}
-                        className="relative group bg-gray-50 rounded-lg p-2 flex items-center gap-3 border border-gray-200"
-                      >
-                        <img
-                          src={img}
-                          alt={`Produit ${index + 1}`}
-                          className="w-20 h-20 object-cover rounded"
-                          onError={(e) => {
-                            e.target.src = 'https://via.placeholder.com/100?text=Erreur';
-                          }}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm text-gray-600 truncate">
-                            Image {index + 1}
-                          </p>
-                          <p className="text-xs text-gray-400 truncate">{img}</p>
+                {/* Images existantes */}
+                {existingImages.length > 0 && (
+                  <div className="mt-4">
+                    <p className="text-sm font-medium text-gray-700 mb-2">Images actuelles ({existingImages.length})</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {existingImages.map((img, index) => (
+                        <div key={`existing-${index}`} className="relative group">
+                          <img
+                            src={`${BASE_URL}${img}`}
+                            alt={`Produit ${index + 1}`}
+                            className="w-full h-32 object-cover rounded-lg"
+                            onError={(e) => {
+                              e.target.src = 'https://via.placeholder.com/200?text=Erreur';
+                            }}
+                          />
+                          {index === 0 && (
+                            <span className="absolute top-2 left-2 px-2 py-1 bg-blue-600 text-white text-xs rounded">
+                              Principale
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveExistingImage(index)}
+                            className="absolute top-2 right-2 p-1 bg-red-600 text-white rounded-lg opacity-0 group-hover:opacity-100 transition"
+                            disabled={loading}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
-                        {index === 0 && (
-                          <span className="px-2 py-1 bg-primary-100 text-primary-700 text-xs rounded">
-                            Principale
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Nouvelles images */}
+                {newImageFiles.length > 0 && (
+                  <div className="mt-4">
+                    <p className="text-sm font-medium text-gray-700 mb-2">
+                      Nouvelles images ({newImageFiles.length})
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {imagePreviews.map((preview, index) => (
+                        <div key={`new-${index}`} className="relative group">
+                          <img
+                            src={preview}
+                            alt={`Nouveau ${index + 1}`}
+                            className="w-full h-32 object-cover rounded-lg"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveNewImage(index)}
+                            className="absolute top-2 right-2 p-1 bg-red-600 text-white rounded-lg opacity-0 group-hover:opacity-100 transition"
+                            disabled={loading}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                          <div className="absolute bottom-2 left-2 px-2 py-1 bg-black bg-opacity-70 text-white text-xs rounded">
+                            {(newImageFiles[index].size / 1024).toFixed(1)} KB
+                          </div>
+                          <span className="absolute top-2 left-2 px-2 py-1 bg-green-600 text-white text-xs rounded">
+                            Nouveau
                           </span>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveImage(index)}
-                          className="p-2 hover:bg-red-100 rounded-lg transition text-red-600"
-                          disabled={loading}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ))
-                  )}
-                </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <p className="text-xs text-gray-500 mt-2">
-                  💡 La première image sera l'image principale
+                  💡 La première image sera l'image principale. Maximum 5 images au total.
                 </p>
               </div>
             </div>

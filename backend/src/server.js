@@ -1,5 +1,7 @@
+// backend/src/server.js - Version complète
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 require('dotenv').config();
 
 const authRoutes = require('./routes/auth.routes');
@@ -7,6 +9,7 @@ const shopRoutes = require('./routes/shop.routes');
 const productRoutes = require('./routes/product.routes');
 const orderRoutes = require('./routes/order.routes');
 const notificationRoutes = require('./routes/notification.routes');
+const messageRoutes = require('./routes/message.routes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -19,6 +22,9 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Servir les fichiers statiques (uploads)
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Routes
 app.get('/', (req, res) => {
@@ -34,6 +40,7 @@ app.use('/api/shop', shopRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/messages', messageRoutes);
 
 // Gestion des erreurs 404
 app.use((req, res) => {
@@ -50,6 +57,7 @@ app.use(errorHandler);
 app.listen(PORT, () => {
   console.log(`🚀 Serveur démarré sur le port ${PORT}`);
   console.log(`📡 API disponible à http://localhost:${PORT}`);
+  console.log(`📁 Fichiers statiques: http://localhost:${PORT}/uploads`);
   console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
 });
 

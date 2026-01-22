@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { 
   LayoutDashboard, 
   Package, 
@@ -16,16 +17,17 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 
 const Sidebar = ({ isOpen, toggleSidebar }) => {
+  const { t } = useTranslation();
   const { shop } = useAuth();
 
   const menuItems = [
-    { path: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
-    { path: '/products', label: 'Mes produits', icon: Package },
-    { path: '/orders', label: 'Mes commandes', icon: ShoppingCart },
-    { path: '/statistics', label: 'Statistiques', icon: BarChart3 },
-    { path: '/messages', label: 'Messages', icon: MessageSquare },
-    { path: '/settings', label: 'Paramètres', icon: Settings },
-    { path: '/support', label: 'Support', icon: HelpCircle },
+    { path: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
+    { path: '/products', label: t('nav.products'), icon: Package },
+    { path: '/orders', label: t('nav.orders'), icon: ShoppingCart },
+    { path: '/statistics', label: t('nav.statistics'), icon: BarChart3 },
+    { path: '/messages', label: t('nav.messages'), icon: MessageSquare },
+    { path: '/settings', label: t('nav.settings'), icon: Settings },
+    { path: '/support', label: t('nav.support'), icon: HelpCircle },
   ];
 
   return (

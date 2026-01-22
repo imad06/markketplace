@@ -5,11 +5,15 @@ import Button from '../common/Button';
 import Input from '../common/Input';
 import LoadingSpinner from '../common/LoadingSpinner';
 import { Store } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+
 
 const LoginForm = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [formData, setFormData] = useState({ email: '', password: '' });
+  const { t } = useTranslation();
+
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
