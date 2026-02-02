@@ -55,18 +55,18 @@ const SignupForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-950 flex items-center justify-center p-4">
+      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-md p-8 border border-white/20 dark:border-gray-800">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-primary-600 rounded-full mb-4">
             <Store className="w-8 h-8 text-white" />
           </div>
-          <h2 className="text-3xl font-bold text-gray-800">Inscription</h2>
-          <p className="text-gray-600 mt-2">Créez votre boutique en ligne</p>
+          <h2 className="text-3xl font-bold text-gray-800 dark:text-white">Inscription</h2>
+          <p className="text-gray-600 dark:text-gray-400 mt-2">Créez votre boutique en ligne</p>
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4">
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded-lg mb-4">
             {error}
           </div>
         )}
@@ -133,9 +133,9 @@ const SignupForm = () => {
         </form>
 
         <div className="mt-6 text-center">
-          <p className="text-gray-600">
+          <p className="text-gray-600 dark:text-gray-400">
             Déjà un compte ?{' '}
-            <a href="/login" className="text-primary-600 font-semibold hover:text-primary-700">
+            <a href="/login" className="text-primary-600 dark:text-primary-400 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
               Se connecter
             </a>
           </p>

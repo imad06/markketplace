@@ -7,13 +7,21 @@ const getNotifications = async (req, res) => {
     const { unread_only } = req.query;
 
     // Récupérer la boutique
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     // Construire la requête
     let query = supabase
@@ -63,13 +71,21 @@ const markAsRead = async (req, res) => {
     const { id } = req.params;
 
     // Récupérer la boutique
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     // Mettre à jour la notification
     const { data: notification, error } = await supabase
@@ -110,13 +126,21 @@ const markAllAsRead = async (req, res) => {
     const userId = req.user.id;
 
     // Récupérer la boutique
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     // Mettre à jour toutes les notifications non lues
     const { error } = await supabase
@@ -148,13 +172,21 @@ const deleteNotification = async (req, res) => {
     const { id } = req.params;
 
     // Récupérer la boutique
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     // Supprimer la notification
     const { error } = await supabase
@@ -185,13 +217,21 @@ const deleteAllRead = async (req, res) => {
     const userId = req.user.id;
 
     // Récupérer la boutique
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     // Supprimer toutes les notifications lues
     const { error } = await supabase
@@ -222,13 +262,14 @@ const getUnreadCount = async (req, res) => {
     const userId = req.user.id;
 
     // Récupérer la boutique
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
 
     // Compter les non lues
     const { count, error } = await supabase

@@ -5,13 +5,14 @@ const getShop = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    const { data: shop, error } = await supabase
+    const { data: shops, error } = await supabase
       .from('shops')
       .select('*')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
-    if (error && error.code !== 'PGRST116') throw error;
+    if (error) throw error;
+    const shop = shops?.[0];
 
     if (!shop) {
       return res.status(404).json({
@@ -73,19 +74,27 @@ const getShopStats = async (req, res) => {
     const { timeRange = 'month' } = req.query;
 
     // Récupérer la boutique
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     // Calculer les dates
     const now = new Date();
     let startDate = new Date();
-    
-    switch(timeRange) {
+
+    switch (timeRange) {
       case 'week':
         startDate.setDate(now.getDate() - 7);
         break;
@@ -142,14 +151,14 @@ const getShopStats = async (req, res) => {
     // Calculer les revenus
     const totalRevenue = orders
       ? orders
-          .filter(o => o.status !== 'cancelled')
-          .reduce((sum, o) => sum + parseFloat(o.total_amount), 0)
+        .filter(o => o.status !== 'cancelled')
+        .reduce((sum, o) => sum + parseFloat(o.total_amount), 0)
       : 0;
 
     const periodRevenue = periodOrders
       ? periodOrders
-          .filter(o => o.status !== 'cancelled')
-          .reduce((sum, o) => sum + parseFloat(o.total_amount), 0)
+        .filter(o => o.status !== 'cancelled')
+        .reduce((sum, o) => sum + parseFloat(o.total_amount), 0)
       : 0;
 
     // Calculer les revenus mensuels (6 derniers mois)
@@ -159,10 +168,10 @@ const getShopStats = async (req, res) => {
       monthStart.setMonth(monthStart.getMonth() - i);
       monthStart.setDate(1);
       monthStart.setHours(0, 0, 0, 0);
-      
+
       const monthEnd = new Date(monthStart);
       monthEnd.setMonth(monthEnd.getMonth() + 1);
-      
+
       const { data: monthOrders } = await supabase
         .from('orders')
         .select('total_amount, status')
@@ -172,8 +181,8 @@ const getShopStats = async (req, res) => {
 
       const revenue = monthOrders
         ? monthOrders
-            .filter(o => o.status !== 'cancelled')
-            .reduce((sum, o) => sum + parseFloat(o.total_amount), 0)
+          .filter(o => o.status !== 'cancelled')
+          .reduce((sum, o) => sum + parseFloat(o.total_amount), 0)
         : 0;
 
       monthlyRevenue.push({
@@ -268,18 +277,26 @@ const getRevenueDetails = async (req, res) => {
     const userId = req.user.id;
     const { timeRange = 'month' } = req.query;
 
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     const now = new Date();
     let startDate = new Date();
-    
-    switch(timeRange) {
+
+    switch (timeRange) {
       case 'week':
         startDate.setDate(now.getDate() - 7);
         break;

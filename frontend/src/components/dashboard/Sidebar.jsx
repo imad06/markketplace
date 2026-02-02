@@ -1,13 +1,13 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { 
-  LayoutDashboard, 
-  Package, 
-  ShoppingCart, 
-  BarChart3, 
-  MessageSquare, 
-  Settings, 
+import {
+  LayoutDashboard,
+  Package,
+  ShoppingCart,
+  BarChart3,
+  MessageSquare,
+  Settings,
   HelpCircle,
   Store,
   ChevronDown,
@@ -32,41 +32,40 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
 
   return (
     <aside
-      className={`${
-        isOpen ? 'w-64' : 'w-20'
-      } bg-white border-r border-gray-200 transition-all duration-300 flex flex-col fixed lg:relative h-full z-20`}
+      className={`${isOpen ? 'w-64' : 'w-20'
+        } bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 transition-all duration-300 flex flex-col fixed lg:relative h-full z-20`}
     >
       {/* Logo & Toggle */}
-      <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
+      <div className="h-16 flex items-center justify-between px-4 border-b border-gray-100 dark:border-gray-800">
         {isOpen && (
           <div className="flex items-center space-x-2">
-            <Store className="w-8 h-8 text-primary-600" />
-            <span className="font-bold text-xl text-gray-800">VendeurPro</span>
+            <Store className="w-8 h-8 text-primary-600 dark:text-primary-400" />
+            <span className="font-extrabold text-xl text-gray-900 dark:text-white tracking-tight">VendeurPro</span>
           </div>
         )}
         <button
           onClick={toggleSidebar}
-          className="p-2 hover:bg-gray-100 rounded-lg transition"
+          className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition"
         >
-          {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {isOpen ? <X className="w-5 h-5 dark:text-gray-300" /> : <Menu className="w-5 h-5 dark:text-gray-300" />}
         </button>
       </div>
 
       {/* Shop Selector */}
-      <div className="p-4 border-b border-gray-200">
-        <button className="w-full flex items-center justify-between px-3 py-2 bg-primary-50 hover:bg-primary-100 rounded-lg transition">
+      <div className="p-4 border-b border-gray-200 dark:border-gray-800">
+        <button className="w-full flex items-center justify-between px-3 py-2 bg-primary-50 dark:bg-primary-900/20 hover:bg-primary-100 dark:hover:bg-primary-900/30 rounded-lg transition">
           {isOpen ? (
             <>
               <div className="flex items-center space-x-2">
-                <Store className="w-5 h-5 text-primary-600" />
-                <span className="font-medium text-gray-800 truncate">
+                <Store className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+                <span className="font-semibold text-gray-800 dark:text-gray-200 truncate">
                   {shop?.name || 'Ma Boutique'}
                 </span>
               </div>
-              <ChevronDown className="w-4 h-4 text-gray-600" />
+              <ChevronDown className="w-4 h-4 text-gray-600 dark:text-gray-400" />
             </>
           ) : (
-            <Store className="w-5 h-5 text-primary-600 mx-auto" />
+            <Store className="w-5 h-5 text-primary-600 dark:text-primary-400 mx-auto" />
           )}
         </button>
       </div>
@@ -80,10 +79,9 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
               key={item.path}
               to={item.path}
               className={({ isActive }) =>
-                `flex items-center space-x-3 px-3 py-3 rounded-lg transition ${
-                  isActive
-                    ? 'bg-primary-600 text-white'
-                    : 'text-gray-700 hover:bg-gray-100'
+                `flex items-center space-x-3 px-3 py-3 rounded-lg transition ${isActive
+                  ? 'bg-primary-600 text-white'
+                  : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
                 }`
               }
             >

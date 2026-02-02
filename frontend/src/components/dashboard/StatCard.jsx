@@ -3,12 +3,12 @@ import { TrendingUp, TrendingDown } from 'lucide-react';
 
 const StatCard = ({ title, value, change, positive, icon: Icon }) => {
   return (
-    <div className="bg-white rounded-lg shadow p-6 hover:shadow-md transition">
+    <div className="bg-white dark:bg-gray-900 rounded-lg shadow p-6 hover:shadow-md transition card-hover">
       <div className="flex items-center justify-between mb-2">
-        <p className="text-sm text-gray-600">{title}</p>
-        {Icon && <Icon className="w-5 h-5 text-gray-400" />}
+        <p className="text-sm text-gray-600 dark:text-gray-400">{title}</p>
+        {Icon && <Icon className="w-5 h-5 text-gray-400 dark:text-gray-500" />}
       </div>
-      <p className="text-3xl font-bold text-gray-800 mb-2">{value}</p>
+      <p className="text-3xl font-bold text-gray-800 dark:text-white mb-2">{value}</p>
       {change && (
         <div className="flex items-center space-x-1">
           {positive ? (

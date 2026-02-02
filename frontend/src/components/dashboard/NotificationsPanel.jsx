@@ -36,7 +36,7 @@ const NotificationsPanel = ({ isOpen, onClose }) => {
     try {
       const response = await apiService.markNotificationAsRead(id);
       if (response.success) {
-        setNotifications(notifications.map(n => 
+        setNotifications(notifications.map(n =>
           n.id === id ? { ...n, read: true } : n
         ));
       }
@@ -100,11 +100,11 @@ const NotificationsPanel = ({ isOpen, onClose }) => {
     return date.toLocaleDateString('fr-FR');
   };
 
-  const filteredNotifications = filter === 'all' 
-    ? notifications 
+  const filteredNotifications = filter === 'all'
+    ? notifications
     : filter === 'unread'
-    ? notifications.filter(n => !n.read)
-    : notifications.filter(n => n.type === filter);
+      ? notifications.filter(n => !n.read)
+      : notifications.filter(n => n.type === filter);
 
   const unreadCount = notifications.filter(n => !n.read).length;
 
@@ -113,21 +113,21 @@ const NotificationsPanel = ({ isOpen, onClose }) => {
   return (
     <>
       {/* Overlay */}
-      <div 
+      <div
         className="fixed inset-0 bg-black bg-opacity-30 z-40"
         onClick={onClose}
       />
 
       {/* Panel */}
-      <div className="fixed right-0 top-0 h-full w-full sm:w-96 bg-white shadow-2xl z-50 flex flex-col animate-slide-in-right">
+      <div className="fixed right-0 top-0 h-full w-full sm:w-96 bg-white dark:bg-gray-900 shadow-2xl z-50 flex flex-col animate-slide-in-right border-l dark:border-gray-800">
         {/* Header */}
-        <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-primary-600 to-primary-700">
+        <div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-primary-600 to-primary-700">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Bell className="w-6 h-6 text-white" />
               <h2 className="text-xl font-bold text-white">Notifications</h2>
               {unreadCount > 0 && (
-                <span className="px-2 py-1 bg-white text-primary-600 text-xs font-bold rounded-full">
+                <span className="px-2 py-0.5 bg-white text-primary-600 text-[10px] font-bold rounded-full">
                   {unreadCount}
                 </span>
               )}
@@ -141,7 +141,7 @@ const NotificationsPanel = ({ isOpen, onClose }) => {
           </div>
 
           {/* Filtres */}
-          <div className="flex gap-2 overflow-x-auto pb-2">
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
             {[
               { value: 'all', label: 'Toutes' },
               { value: 'unread', label: 'Non lues' },
@@ -151,11 +151,10 @@ const NotificationsPanel = ({ isOpen, onClose }) => {
               <button
                 key={f.value}
                 onClick={() => setFilter(f.value)}
-                className={`px-3 py-1 rounded-full text-sm font-medium whitespace-nowrap transition ${
-                  filter === f.value
-                    ? 'bg-white text-primary-600'
-                    : 'bg-white/20 text-white hover:bg-white/30'
-                }`}
+                className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition ${filter === f.value
+                    ? 'bg-white text-primary-600 shadow-sm'
+                    : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
               >
                 {f.label}
               </button>
@@ -173,8 +172,8 @@ const NotificationsPanel = ({ isOpen, onClose }) => {
             <div className="p-8 text-center">
               <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
               <p className="text-red-600">{error}</p>
-              <Button 
-                variant="primary" 
+              <Button
+                variant="primary"
                 onClick={fetchNotifications}
                 className="mt-4"
               >
@@ -190,16 +189,15 @@ const NotificationsPanel = ({ isOpen, onClose }) => {
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-gray-100 dark:divide-gray-800">
               {filteredNotifications.map((notif) => {
                 const { Icon, color } = getIcon(notif.type);
                 return (
                   <div
                     key={notif.id}
                     onClick={() => !notif.read && handleMarkAsRead(notif.id)}
-                    className={`p-4 hover:bg-gray-50 transition cursor-pointer ${
-                      !notif.read ? 'bg-blue-50' : ''
-                    }`}
+                    className={`p-4 hover:bg-gray-50 dark:hover:bg-gray-800 transition cursor-pointer ${!notif.read ? 'bg-blue-50/50 dark:bg-blue-900/10' : ''
+                      }`}
                   >
                     <div className="flex gap-3">
                       <div className={`p-2 rounded-lg ${color} flex-shrink-0 h-fit`}>
@@ -207,26 +205,26 @@ const NotificationsPanel = ({ isOpen, onClose }) => {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2 mb-1">
-                          <h4 className="font-semibold text-gray-900 text-sm">
+                          <h4 className="font-bold text-gray-900 dark:text-white text-sm">
                             {notif.title}
                           </h4>
                           {!notif.read && (
-                            <div className="w-2 h-2 bg-blue-600 rounded-full flex-shrink-0 mt-1" />
+                            <div className="w-2.5 h-2.5 bg-primary-600 rounded-full flex-shrink-0 mt-1 shadow-sm" />
                           )}
                         </div>
-                        <p className="text-sm text-gray-600 mb-2">{notif.message}</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2 leading-relaxed">{notif.message}</p>
                         <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-500">
+                          <span className="text-[10px] font-medium text-gray-400 dark:text-gray-500 uppercase">
                             {formatTime(notif.created_at)}
                           </span>
-                          <button 
+                          <button
                             onClick={(e) => {
                               e.stopPropagation();
                               handleDelete(notif.id);
                             }}
-                            className="text-xs text-gray-400 hover:text-red-600 transition"
+                            className="p-1 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </div>
@@ -240,7 +238,7 @@ const NotificationsPanel = ({ isOpen, onClose }) => {
 
         {/* Footer */}
         {!loading && notifications.length > 0 && (
-          <div className="p-4 border-t border-gray-200 bg-gray-50 space-y-2">
+          <div className="p-4 border-t border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50 space-y-2">
             <Button
               variant="outline"
               className="w-full"

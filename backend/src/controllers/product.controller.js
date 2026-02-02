@@ -8,13 +8,21 @@ const getProducts = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     const { data: products, error } = await supabase
       .from('products')
@@ -43,13 +51,21 @@ const getProduct = async (req, res) => {
     const userId = req.user.id;
     const { id } = req.params;
 
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     const { data: product, error } = await supabase
       .from('products')
@@ -100,17 +116,25 @@ const createProduct = async (req, res) => {
     }
 
     // Récupérer la boutique
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     // Gérer les images uploadées
     const images = req.files ? req.files.map(file => `/uploads/products/${file.filename}`) : [];
-    
+
     // Créer le produit
     const { data: product, error } = await supabase
       .from('products')
@@ -156,13 +180,21 @@ const updateProduct = async (req, res) => {
     console.log('Update product - Files:', req.files);
 
     // Récupérer la boutique
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     // Récupérer le produit existant
     const { data: existingProduct, error: fetchError } = await supabase
@@ -212,16 +244,16 @@ const updateProduct = async (req, res) => {
 
     console.log('Final images array:', finalImages);
 
-const updateData = {
-  name: requestData.name,
-  description: requestData.description || '',
-  price: parseFloat(requestData.price),
-  stock_quantity: parseInt(requestData.stock_quantity),
-  category: requestData.category || null,
-  status: requestData.status || 'active',
-  images: finalImages,
-  image_url: finalImages[0] || null
-};
+    const updateData = {
+      name: requestData.name,
+      description: requestData.description || '',
+      price: parseFloat(requestData.price),
+      stock_quantity: parseInt(requestData.stock_quantity),
+      category: requestData.category || null,
+      status: requestData.status || 'active',
+      images: finalImages,
+      image_url: finalImages[0] || null
+    };
     console.log('Update data to send to Supabase:', updateData);
 
     // Mettre à jour le produit
@@ -260,13 +292,21 @@ const deleteProductImage = async (req, res) => {
     const userId = req.user.id;
     const { id, imageId } = req.params;
 
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     const { data: product } = await supabase
       .from('products')
@@ -284,7 +324,7 @@ const deleteProductImage = async (req, res) => {
 
     const imageIndex = parseInt(imageId);
     const images = product.images || [];
-    
+
     if (imageIndex >= 0 && imageIndex < images.length) {
       // Supprimer le fichier physique
       const imagePath = path.join(__dirname, '../../', images[imageIndex]);
@@ -294,12 +334,12 @@ const deleteProductImage = async (req, res) => {
 
       // Mettre à jour la BDD
       images.splice(imageIndex, 1);
-      
+
       const { error } = await supabase
         .from('products')
-        .update({ 
+        .update({
           images,
-          image_url: images[0] || null 
+          image_url: images[0] || null
         })
         .eq('id', id)
         .eq('shop_id', shop.id);
@@ -326,13 +366,14 @@ const deleteProduct = async (req, res) => {
     const userId = req.user.id;
     const { id } = req.params;
 
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
 
     // Récupérer les images avant suppression
     const { data: product } = await supabase

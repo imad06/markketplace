@@ -5,13 +5,21 @@ const getMessages = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     const { data: messages, error } = await supabase
       .from('messages')
@@ -40,13 +48,21 @@ const getMessage = async (req, res) => {
     const userId = req.user.id;
     const { id } = req.params;
 
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     const { data: message, error } = await supabase
       .from('messages')
@@ -90,13 +106,21 @@ const createMessage = async (req, res) => {
       });
     }
 
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     const { data: newMessage, error } = await supabase
       .from('messages')
@@ -140,13 +164,21 @@ const updateMessageStatus = async (req, res) => {
       });
     }
 
-    const { data: shop, error: shopError } = await supabase
+    const { data: shops, error: shopError } = await supabase
       .from('shops')
       .select('id')
       .eq('user_id', userId)
-      .single();
+      .limit(1);
 
     if (shopError) throw shopError;
+    const shop = shops?.[0];
+
+    if (!shop) {
+      return res.status(404).json({
+        success: false,
+        message: 'Boutique non trouvée'
+      });
+    }
 
     const { data: message, error } = await supabase
       .from('messages')

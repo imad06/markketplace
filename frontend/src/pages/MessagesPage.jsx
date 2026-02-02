@@ -52,7 +52,7 @@ const MessagesPage = () => {
   const handleCreateMessage = async (e) => {
     e.preventDefault();
     setError('');
-    
+
     if (!newMessage.subject.trim() || !newMessage.message.trim()) {
       setError('Le sujet et le message sont requis');
       return;
@@ -131,36 +131,36 @@ const MessagesPage = () => {
   }
 
   return (
-    <div>
+    <div className="h-full flex flex-col">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">Messages & Support</h1>
-        <p className="text-gray-600">
+        <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">Messages & Support</h1>
+        <p className="text-gray-600 dark:text-gray-400">
           Gérez vos demandes de support et messages
         </p>
       </div>
 
       {/* Messages d'état */}
       {error && (
-        <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center">
+        <div className="mb-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded-lg flex items-center">
           <AlertCircle className="w-5 h-5 mr-2" />
           {error}
         </div>
       )}
 
       {successMessage && (
-        <div className="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg flex items-center">
+        <div className="mb-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 px-4 py-3 rounded-lg flex items-center">
           <CheckCircle className="w-5 h-5 mr-2" />
           {successMessage}
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-250px)]">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 min-h-0">
         {/* Liste des messages */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
-          {/* Header */}
-          <div className="p-4 border-b border-gray-200">
+        <div className="lg:col-span-1 bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden flex flex-col">
+          {/* Header de la liste */}
+          <div className="p-4 border-b border-gray-100 dark:border-gray-800">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="font-semibold text-gray-800">Tous les messages</h2>
+              <h2 className="font-semibold text-gray-800 dark:text-white">Tous les messages</h2>
               <Button
                 variant="primary"
                 size="sm"
@@ -170,15 +170,14 @@ const MessagesPage = () => {
                 Nouveau
               </Button>
             </div>
-            
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Rechercher..."
+                className="w-full pl-9 pr-4 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm"
               />
             </div>
           </div>
@@ -186,8 +185,8 @@ const MessagesPage = () => {
           {/* Liste scrollable */}
           <div className="flex-1 overflow-y-auto">
             {filteredMessages.length === 0 ? (
-              <div className="p-8 text-center text-gray-500">
-                <MessageSquare className="w-12 h-12 mx-auto mb-2 text-gray-300" />
+              <div className="p-8 text-center text-gray-500 dark:text-gray-400">
+                <MessageSquare className="w-12 h-12 mx-auto mb-2 text-gray-300 dark:text-gray-700" />
                 <p className="text-sm">
                   {searchTerm ? 'Aucun message trouvé' : 'Aucun message'}
                 </p>
@@ -203,31 +202,33 @@ const MessagesPage = () => {
                 )}
               </div>
             ) : (
-              <div className="divide-y divide-gray-200">
+              <div className="divide-y divide-gray-100 dark:divide-gray-800">
                 {filteredMessages.map((msg) => (
                   <button
                     key={msg.id}
                     onClick={() => setSelectedMessage(msg)}
-                    className={`w-full p-4 hover:bg-gray-50 transition text-left ${
-                      selectedMessage?.id === msg.id ? 'bg-primary-50 border-l-4 border-primary-600' : ''
-                    }`}
+                    className={`w-full p-4 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition text-left ${selectedMessage?.id === msg.id
+                      ? 'bg-primary-50 dark:bg-primary-900/20 border-l-4 border-primary-600'
+                      : ''
+                      }`}
                   >
                     <div className="flex items-start justify-between mb-2">
-                      <p className="font-semibold text-gray-900 truncate pr-2">
+                      <p className={`font-semibold truncate pr-2 ${selectedMessage?.id === msg.id ? 'text-primary-700 dark:text-primary-400' : 'text-gray-900 dark:text-white'
+                        }`}>
                         {msg.subject}
                       </p>
-                      <span className={`text-xs px-2 py-1 rounded-full whitespace-nowrap ${getPriorityColor(msg.priority)}`}>
-                        {msg.priority}
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap font-medium ${getPriorityColor(msg.priority)}`}>
+                        {msg.priority.toUpperCase()}
                       </span>
                     </div>
-                    <p className="text-sm text-gray-600 line-clamp-2 mb-2">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mb-2">
                       {msg.message}
                     </p>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-gray-500 dark:text-gray-500">
                         {formatDateTime(msg.created_at)}
                       </span>
-                      <span className={`text-xs px-2 py-1 rounded-full ${getStatusColor(msg.status)}`}>
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${getStatusColor(msg.status)}`}>
                         {getStatusLabel(msg.status)}
                       </span>
                     </div>
@@ -239,22 +240,22 @@ const MessagesPage = () => {
         </div>
 
         {/* Détail du message */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col overflow-hidden">
+        <div className="lg:col-span-2 bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col overflow-hidden">
           {selectedMessage ? (
             <>
-              {/* Header */}
-              <div className="p-6 border-b border-gray-200">
-                <div className="flex items-start justify-between mb-4">
+              {/* Header du détail */}
+              <div className="p-6 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50">
+                <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                   <div className="flex-1">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
                       {selectedMessage.subject}
                     </h2>
-                    <div className="flex items-center gap-3 text-sm text-gray-600">
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
                       <span>Créé le {formatDateTime(selectedMessage.created_at)}</span>
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getPriorityColor(selectedMessage.priority)}`}>
-                        Priorité: {selectedMessage.priority}
+                      <span className={`px-2 py-1 rounded text-xs font-semibold ${getPriorityColor(selectedMessage.priority)}`}>
+                        Priorité: {selectedMessage.priority.toUpperCase()}
                       </span>
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(selectedMessage.status)}`}>
+                      <span className={`px-2 py-1 rounded text-xs font-semibold ${getStatusColor(selectedMessage.status)}`}>
                         {getStatusLabel(selectedMessage.status)}
                       </span>
                     </div>
@@ -262,65 +263,69 @@ const MessagesPage = () => {
                 </div>
               </div>
 
-              {/* Message content */}
+              {/* Contenu du message */}
               <div className="flex-1 overflow-y-auto p-6">
-                <div className="prose max-w-none">
-                  <p className="text-gray-700 whitespace-pre-wrap leading-relaxed">
+                <div className="bg-gray-50 dark:bg-gray-800/30 rounded-xl p-6 border border-gray-100 dark:border-gray-800">
+                  <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
                     {selectedMessage.message}
                   </p>
                 </div>
               </div>
 
-              {/* Actions */}
-              <div className="p-6 border-t border-gray-200 bg-gray-50">
-                <p className="text-sm text-gray-600 mb-3 font-medium">Changer le statut:</p>
-                <div className="flex gap-2 flex-wrap">
-                  {selectedMessage.status !== 'in_progress' && (
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={() => handleUpdateStatus(selectedMessage.id, 'in_progress')}
-                    >
-                      Marquer en cours
-                    </Button>
-                  )}
-                  {selectedMessage.status !== 'resolved' && (
-                    <Button
-                      variant="success"
-                      size="sm"
-                      onClick={() => handleUpdateStatus(selectedMessage.id, 'resolved')}
-                    >
-                      Marquer résolu
-                    </Button>
-                  )}
-                  {selectedMessage.status !== 'closed' && (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => handleUpdateStatus(selectedMessage.id, 'closed')}
-                    >
-                      Fermer
-                    </Button>
-                  )}
-                  {selectedMessage.status === 'closed' && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleUpdateStatus(selectedMessage.id, 'open')}
-                    >
-                      Réouvrir
-                    </Button>
-                  )}
+              {/* Actions au bas du message */}
+              <div className="p-6 border-t border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Modifier le statut :</p>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedMessage.status !== 'in_progress' && (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => handleUpdateStatus(selectedMessage.id, 'in_progress')}
+                      >
+                        En cours
+                      </Button>
+                    )}
+                    {selectedMessage.status !== 'resolved' && (
+                      <Button
+                        variant="success"
+                        size="sm"
+                        onClick={() => handleUpdateStatus(selectedMessage.id, 'resolved')}
+                      >
+                        Résoudre
+                      </Button>
+                    )}
+                    {selectedMessage.status !== 'closed' && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => handleUpdateStatus(selectedMessage.id, 'closed')}
+                      >
+                        Fermer
+                      </Button>
+                    )}
+                    {selectedMessage.status === 'closed' && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleUpdateStatus(selectedMessage.id, 'open')}
+                      >
+                        Réouvrir
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </div>
             </>
           ) : (
-            <div className="flex items-center justify-center h-full text-gray-500">
-              <div className="text-center">
-                <MessageSquare className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-                <p className="text-lg font-medium">Sélectionnez un message</p>
-                <p className="text-sm text-gray-400 mt-1">
-                  Choisissez un message dans la liste pour voir les détails
+            <div className="flex items-center justify-center h-full text-gray-500 p-8">
+              <div className="text-center max-w-xs">
+                <div className="w-20 h-20 bg-gray-50 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <MessageSquare className="w-10 h-10 text-gray-300 dark:text-gray-600" />
+                </div>
+                <p className="text-xl font-bold text-gray-900 dark:text-white mb-2">Pas de message sélectionné</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Choisissez une demande dans la liste de gauche pour voir les échanges.
                 </p>
               </div>
             </div>
@@ -330,17 +335,17 @@ const MessagesPage = () => {
 
       {/* Modal Nouveau Message */}
       {showNewMessageForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl">
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-800">Nouveau message</h2>
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-2xl border border-gray-100 dark:border-gray-800 animate-scale-in">
+            <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+              <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Nouveau message</h2>
               <button
                 onClick={() => {
                   setShowNewMessageForm(false);
                   setNewMessage({ subject: '', message: '', priority: 'normal' });
                   setError('');
                 }}
-                className="p-2 hover:bg-gray-100 rounded-lg transition"
+                className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition text-gray-500 dark:text-gray-400"
               >
                 <X className="w-6 h-6" />
               </button>
@@ -349,27 +354,27 @@ const MessagesPage = () => {
             <form onSubmit={handleCreateMessage} className="p-6">
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Sujet <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
                     value={newMessage.subject}
                     onChange={(e) => setNewMessage({ ...newMessage, subject: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
                     placeholder="Ex: Problème avec une commande"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Priorité
                   </label>
                   <select
                     value={newMessage.priority}
                     onChange={(e) => setNewMessage({ ...newMessage, priority: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
                   >
                     <option value="low">Basse</option>
                     <option value="normal">Normale</option>
@@ -379,14 +384,14 @@ const MessagesPage = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Message <span className="text-red-500">*</span>
                   </label>
                   <textarea
                     value={newMessage.message}
                     onChange={(e) => setNewMessage({ ...newMessage, message: e.target.value })}
                     rows="6"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition resize-none"
                     placeholder="Décrivez votre demande en détail..."
                     required
                   />

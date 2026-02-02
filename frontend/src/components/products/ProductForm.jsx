@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from 'react';
 import Input from '../common/Input';
 import Button from '../common/Button';
-import { PRODUCT_CATEGORIES } from '../../utils/constants';
 import { X, AlertCircle, Trash2, Upload } from 'lucide-react';
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
@@ -70,7 +69,7 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
 
   const handleFileSelect = (e) => {
     const files = Array.from(e.target.files);
-    
+
     if (!files || files.length === 0) return;
 
     // Filtrer seulement les images < 5MB
@@ -162,7 +161,7 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setGeneralError('');
-    
+
     if (!validateForm()) {
       setGeneralError('Veuillez corriger les erreurs dans le formulaire');
       return;
@@ -171,7 +170,7 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
     try {
       // Créer FormData
       const formDataToSend = new FormData();
-      
+
       // Ajouter les données du produit
       formDataToSend.append('name', formData.name.trim());
       formDataToSend.append('description', formData.description?.trim() || '');
@@ -179,13 +178,13 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
       formDataToSend.append('stock_quantity', parseInt(formData.stock_quantity));
       formDataToSend.append('category', formData.category);
       formDataToSend.append('status', formData.status);
-      
+
       // Si mode édition, envoyer les images existantes
       if (product) {
         console.log('Mode édition - Existing images:', existingImages);
         formDataToSend.append('existing_images', JSON.stringify(existingImages));
       }
-      
+
       // Ajouter les nouveaux fichiers
       if (newImageFiles.length > 0) {
         console.log('Adding new files:', newImageFiles.length);
@@ -213,15 +212,15 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10 rounded-t-2xl">
-          <h2 className="text-2xl font-bold text-gray-800">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-gray-100 dark:border-gray-800 animate-scale-in">
+        <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 px-6 py-4 flex items-center justify-between z-10 rounded-t-2xl">
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-white">
             {product ? 'Modifier le produit' : 'Nouveau produit'}
           </h2>
           <button
             onClick={onCancel}
-            className="p-2 hover:bg-gray-100 rounded-lg transition"
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition text-gray-500 dark:text-gray-400"
             disabled={loading}
           >
             <X className="w-6 h-6" />
@@ -230,9 +229,9 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
 
         <form onSubmit={handleSubmit} className="p-6">
           {generalError && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-start mb-6">
-              <AlertCircle className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" />
-              <span>{generalError}</span>
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded-xl flex items-start mb-6">
+              <AlertCircle className="w-5 h-5 mr-3 flex-shrink-0" />
+              <span className="text-sm font-medium">{generalError}</span>
             </div>
           )}
 
@@ -251,7 +250,7 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
               />
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Description
                 </label>
                 <textarea
@@ -259,7 +258,7 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
                   value={formData.description}
                   onChange={handleChange}
                   rows="4"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition resize-none"
                   placeholder="Décrivez votre produit..."
                   disabled={loading}
                 />
@@ -294,43 +293,42 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
                 />
               </div>
 
-<div>
-  <label className="block text-sm font-medium text-gray-700 mb-1">
-    Catégorie <span className="text-red-500">*</span>
-  </label>
-  <select
-    name="category"
-    value={formData.category}
-    onChange={handleChange}
-    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-      errors.category ? 'border-red-500' : 'border-gray-300'
-    }`}
-    disabled={loading}
-  >
-    <option value="">-- Sélectionner une catégorie --</option>
-    
-    <optgroup label="Vêtements">
-      <option value="Vêtements > Robes">Robes</option>
-      <option value="Vêtements > Vestes & Manteaux">Vestes & Manteaux</option>
-      <option value="Vêtements > Ensembles">Ensembles</option>
-    </optgroup>
-    
-    <optgroup label="Chaussures">
-      <option value="Chaussures > Baskets">Baskets</option>
-      <option value="Chaussures > Bottes">Bottes</option>
-      <option value="Chaussures > Talons">Talons</option>
-    </optgroup>
-    
-    <optgroup label="Accessoires">
-      <option value="Accessoires > Bijoux">Bijoux</option>
-      <option value="Accessoires > Sacs">Sacs</option>
-      <option value="Accessoires > Maquillage">Maquillage</option>
-    </optgroup>
-  </select>
-  {errors.category && (
-    <p className="mt-1 text-sm text-red-500">{errors.category}</p>
-  )}
-</div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Catégorie <span className="text-red-500">*</span>
+                </label>
+                <select
+                  name="category"
+                  value={formData.category}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-2 bg-white dark:bg-gray-800 border rounded-lg text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition ${errors.category ? 'border-red-500' : 'border-gray-300 dark:border-gray-700'
+                    }`}
+                  disabled={loading}
+                >
+                  <option value="">-- Sélectionner une catégorie --</option>
+
+                  <optgroup label="Vêtements">
+                    <option value="Vêtements > Robes">Robes</option>
+                    <option value="Vêtements > Vestes & Manteaux">Vestes & Manteaux</option>
+                    <option value="Vêtements > Ensembles">Ensembles</option>
+                  </optgroup>
+
+                  <optgroup label="Chaussures">
+                    <option value="Chaussures > Baskets">Baskets</option>
+                    <option value="Chaussures > Bottes">Bottes</option>
+                    <option value="Chaussures > Talons">Talons</option>
+                  </optgroup>
+
+                  <optgroup label="Accessoires">
+                    <option value="Accessoires > Bijoux">Bijoux</option>
+                    <option value="Accessoires > Sacs">Sacs</option>
+                    <option value="Accessoires > Maquillage">Maquillage</option>
+                  </optgroup>
+                </select>
+                {errors.category && (
+                  <p className="mt-1 text-sm text-red-500">{errors.category}</p>
+                )}
+              </div>
 
               <div className="flex items-center">
                 <input
@@ -339,10 +337,10 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
                   name="status"
                   checked={formData.status === 'active'}
                   onChange={handleChange}
-                  className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+                  className="w-4 h-4 text-primary-600 border-gray-300 dark:border-gray-700 rounded focus:ring-primary-500 bg-white dark:bg-gray-800"
                   disabled={loading}
                 />
-                <label htmlFor="status" className="ml-2 text-sm text-gray-700">
+                <label htmlFor="status" className="ml-2 text-sm text-gray-700 dark:text-gray-300">
                   Produit actif (visible)
                 </label>
               </div>
@@ -351,18 +349,18 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
             {/* Colonne droite - Images */}
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Images du produit <span className="text-red-500">*</span>
                 </label>
-                
+
                 {/* Bouton d'upload */}
-                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition">
-                  <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                    <Upload className="w-10 h-10 text-gray-400 mb-2" />
-                    <p className="text-sm text-gray-500">
-                      <span className="font-semibold">Cliquez pour ajouter</span> ou glissez-déposez
+                <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl cursor-pointer bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                  <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
+                    <Upload className="w-10 h-10 text-gray-400 dark:text-gray-500 mb-2" />
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      <span className="font-semibold">Cliquez pour ajouter</span>
                     </p>
-                    <p className="text-xs text-gray-400 mt-1">PNG, JPG, GIF (max. 5MB)</p>
+                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">PNG, JPG, GIF (max. 5MB)</p>
                   </div>
                   <input
                     type="file"
@@ -412,49 +410,47 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
                   </div>
                 )}
 
-                {/* Nouvelles images */}
-                {newImageFiles.length > 0 && (
-                  <div className="mt-4">
-                    <p className="text-sm font-medium text-gray-700 mb-2">
-                      Nouvelles images ({newImageFiles.length})
-                    </p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {imagePreviews.map((preview, index) => (
-                        <div key={`new-${index}`} className="relative group">
-                          <img
-                            src={preview}
-                            alt={`Nouveau ${index + 1}`}
-                            className="w-full h-32 object-cover rounded-lg"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveNewImage(index)}
-                            className="absolute top-2 right-2 p-1 bg-red-600 text-white rounded-lg opacity-0 group-hover:opacity-100 transition"
-                            disabled={loading}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                          <div className="absolute bottom-2 left-2 px-2 py-1 bg-black bg-opacity-70 text-white text-xs rounded">
-                            {(newImageFiles[index].size / 1024).toFixed(1)} KB
-                          </div>
-                          <span className="absolute top-2 left-2 px-2 py-1 bg-green-600 text-white text-xs rounded">
-                            Nouveau
-                          </span>
+                <div className="mt-4">
+                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Nouvelles images ({newImageFiles.length})
+                  </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    {imagePreviews.map((preview, index) => (
+                      <div key={`new-${index}`} className="relative group rounded-xl overflow-hidden aspect-square">
+                        <img
+                          src={preview}
+                          alt={`Nouveau ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveNewImage(index)}
+                          className="absolute top-2 right-2 p-1.5 bg-red-600 text-white rounded-lg opacity-0 group-hover:opacity-100 transition shadow-lg"
+                          disabled={loading}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                        <div className="absolute bottom-2 left-2 px-2 py-0.5 bg-black/60 text-white text-[10px] rounded font-bold">
+                          {(newImageFiles[index].size / 1024).toFixed(1)} KB
                         </div>
-                      ))}
-                    </div>
+                        <span className="absolute top-2 left-2 px-2 py-0.5 bg-green-600 text-white text-[10px] font-bold rounded shadow-sm">
+                          Nouveau
+                        </span>
+                      </div>
+                    ))}
                   </div>
-                )}
+                </div>
 
-                <p className="text-xs text-gray-500 mt-2">
-                  💡 La première image sera l'image principale. Maximum 5 images au total.
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-3 flex items-center">
+                  <AlertCircle className="w-3 h-3 mr-1" />
+                  La première image sera l'image principale. Maximum 5 images.
                 </p>
               </div>
             </div>
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 mt-6 pt-6 border-t">
+          <div className="flex gap-4 mt-8 pt-6 border-t border-gray-100 dark:border-gray-800">
             <Button
               type="submit"
               variant="primary"
@@ -467,6 +463,7 @@ const ProductForm = ({ product, onSubmit, onCancel, loading }) => {
               type="button"
               variant="secondary"
               onClick={onCancel}
+              className="px-8"
               disabled={loading}
             >
               Annuler

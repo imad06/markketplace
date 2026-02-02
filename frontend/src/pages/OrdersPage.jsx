@@ -3,12 +3,10 @@ import OrderList from '../components/orders/OrderList';
 
 const OrdersPage = () => {
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">Mes commandes</h1>
-        <p className="text-gray-600">
-          Suivez et gérez toutes vos commandes en un seul endroit.
-        </p>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">Commandes</h1>
+        <p className="text-gray-600 dark:text-gray-400">Gérez vos ventes et le suivi des livraisons</p>
       </div>
       <OrderList />
     </div>

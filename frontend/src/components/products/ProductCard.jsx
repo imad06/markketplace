@@ -24,7 +24,7 @@ const ProductCard = ({ product, onEdit, onDelete, onView }) => {
   const imageUrl = getImageUrl();
 
   return (
-    <div className={`bg-white rounded-lg shadow hover:shadow-lg transition p-4 ${!isActive ? 'opacity-75' : ''}`}>
+    <div className={`bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden hover:shadow-md transition ${!isActive ? 'opacity-75' : ''}`}>
       <div className="relative mb-4">
         <img
           src={imageUrl}
@@ -45,36 +45,33 @@ const ProductCard = ({ product, onEdit, onDelete, onView }) => {
           </div>
         )}
       </div>
-      
-      <h3 className="font-semibold text-lg text-gray-800 mb-2 truncate" title={product.name}>
-        {product.name}
-      </h3>
-      
-      {product.category && (
-        <p className="text-xs text-gray-500 mb-2">
-          {product.category}
+
+      <div className="p-4">
+        <h3 className="font-semibold text-gray-800 dark:text-white mb-1 truncate">{product.name}</h3>
+        {product.category && (
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+            {product.category}
+          </p>
+        )}
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-3 line-clamp-2 h-10">
+          {product.description || 'Aucune description'}
         </p>
-      )}
-      
-      <p className="text-gray-600 text-sm mb-3 line-clamp-2">
-        {product.description || 'Aucune description'}
-      </p>
-      
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-2xl font-bold text-primary-600">
-          {formatPrice(product.price)}
-        </span>
-        <span className={`px-2 py-1 rounded text-xs font-medium ${
-          stockQuantity > 10
-            ? 'bg-green-100 text-green-800' 
-            : stockQuantity > 0
-            ? 'bg-yellow-100 text-yellow-800'
-            : 'bg-red-100 text-red-800'
-        }`}>
-          {stockQuantity > 0 ? `Stock: ${stockQuantity}` : 'Rupture'}
-        </span>
+
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-2xl font-bold text-primary-600 dark:text-primary-400">
+            {formatPrice(product.price)}
+          </span>
+          <span className={`px-2 py-1 rounded text-xs font-medium ${stockQuantity > 10
+              ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
+              : stockQuantity > 0
+                ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300'
+                : 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
+            }`}>
+            {stockQuantity > 0 ? `Stock: ${stockQuantity}` : 'Rupture'}
+          </span>
+        </div>
       </div>
-      
+
       <div className="flex space-x-2">
         <Button
           variant="outline"
@@ -102,7 +99,7 @@ const ProductCard = ({ product, onEdit, onDelete, onView }) => {
           <Trash2 className="w-4 h-4" />
         </Button>
       </div>
-    </div>
+    </div >
   );
 };
 
